@@ -173,3 +173,50 @@ document.head.append(Object.assign(document.createElement("style"),{textContent:
 #pols figure{width:auto;min-width:0;margin:0;padding:5px}
 #pols figcaption{font-size:clamp(13px,4vw,19px);line-height:1.1;padding-top:4px}
 }`}));
+
+/* minimal QR card */
+(()=>{
+document.head.append(Object.assign(document.createElement("style"),{textContent:
+"#qr canvas{width:100%;max-width:270px;height:auto;border-radius:18px;box-shadow:0 8px 28px #4a041033}"}));
+
+async function card(url,name){
+  await Promise.all([document.fonts.load("700 40px 'Mountains of Christmas'"),document.fonts.load("600 30px Caveat")]).catch(()=>{});
+  const q=new QRCode(document.createElement("div"),{text:url,correctLevel:QRCode.CorrectLevel.Q})._oQRCode;
+  const n=q.getModuleCount(), c=document.createElement("canvas");c.width=1080;c.height=1440;
+  const x=c.getContext("2d"), ink="#6b0f1f", paper="#fbf7ef", gold="#c9a45c";
+  const box=(a,b,w,h,r,col)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();x.fillStyle=col;x.fill()};
+  x.fillStyle=paper;x.fillRect(0,0,1080,1440);
+  x.strokeStyle=gold;x.lineWidth=3;x.strokeRect(48,48,984,1344);
+  x.textAlign="center";
+  const line=(t,y,font,col)=>{x.font=font;x.fillStyle=col;x.fillText(t,540,y,900)};
+  line("Merry Christmas",240,"700 104px 'Mountains of Christmas', serif",ink);
+  const m=Math.floor(760/n), size=m*n, ox=(1080-size)/2, oy=340+(760-size)/2;
+  const eye=(r,k)=>(r<7&&(k<7||k>=n-7))||(r>=n-7&&k<7);
+  const mid=(n-1)/2, hole=n*.1;
+  x.fillStyle=ink;
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++){
+    if(!q.isDark(r,k)||eye(r,k)||Math.hypot(r-mid,k-mid)<hole)continue;
+    x.beginPath();x.arc(ox+(k+.5)*m,oy+(r+.5)*m,m*.46,0,7);x.fill();
+  }
+  [[0,0],[0,n-7],[n-7,0]].forEach(([r,k])=>{const a=ox+k*m,b=oy+r*m;
+    box(a,b,7*m,7*m,2*m,ink);box(a+m,b+m,5*m,5*m,1.3*m,paper);box(a+2*m,b+2*m,3*m,3*m,.9*m,ink)});
+  line("♥",oy+size/2+m*1.6,`${m*5}px serif`,"#c4122f");
+  line(`for ${name}`,1230,"600 72px Caveat, cursive",ink);
+  line("scan to open your surprise",1310,"400 32px Nunito, sans-serif","#9a7b45");
+  return c;
+}
+
+const plain=window.save;
+window.save=async id=>{
+  await plain(id);
+  if(!order||!order.done)return;
+  try{
+    const c=await card(`${location.origin}${location.pathname}?id=${order.sid}`,D.receiver);
+    document.getElementById("qr").replaceChildren(c);
+    document.getElementById("dl").onclick=()=>c.toBlob(b=>{
+      const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(b),download:"christmas-qr.png"});
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    });
+  }catch(e){console.error(e)}
+};
+})();
