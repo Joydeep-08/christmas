@@ -164,3 +164,12 @@ document.getElementById("yes").onclick=()=>{
   },1800);
 };
 })();
+
+/* phone: same 3 x 2 album as desktop */
+document.head.append(Object.assign(document.createElement("style"),{textContent:`
+@media(max-width:700px){
+#memories{padding-left:12px;padding-right:12px}
+#pols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 8px;width:100%;align-items:start}
+#pols figure{width:auto;min-width:0;margin:0;padding:5px}
+#pols figcaption{font-size:clamp(13px,4vw,19px);line-height:1.1;padding-top:4px}
+}`}));
