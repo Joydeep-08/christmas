@@ -15,5 +15,13 @@ document.querySelectorAll(".gift").forEach(g=>{
   g.querySelector("span").replaceChildren(i);
 });
 const original=window.render;
-window.render=d=>{original(d);D.yt=D.yt||DEFAULT_SONG};
+const EXTRA=[["hmm.jpeg","for you"],["photo1.jpg","merry christmas"],["p2.jpeg","sending a hug"]];
+window.render=d=>{
+  original(d);D.yt=D.yt||DEFAULT_SONG;
+  EXTRA.forEach(([src,text])=>{
+    const f=document.createElement("figure"),i=new Image(),t=document.createElement("figcaption");
+    i.src=src;i.alt=text;t.textContent=text;i.onerror=()=>f.remove();
+    f.append(i,t);document.getElementById("pols").append(f);
+  });
+};
 })();
