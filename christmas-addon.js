@@ -25,3 +25,28 @@ window.render=d=>{
   });
 };
 })();
+
+/* jumbled memories + background music */
+(()=>{
+const css=document.createElement("style");
+css.textContent=[["-6deg",8],["4deg",-10],["-2deg",18],["5deg",-4],["-5deg",14],["3deg",-8]]
+  .map(([r,y],i)=>`#pols figure:nth-child(${i+1}){transform:rotate(${r}) translateY(${y}px)}`).join("")
+  +"#pols figure:nth-child(n):hover{transform:scale(1.08)}";
+document.head.append(css);
+
+const draw=window.render;
+window.render=d=>{
+  draw(d);
+  const box=document.getElementById("pols"), pics=[...box.children];
+  [3,0,4,1,5,2].forEach(n=>pics[n]&&box.append(pics[n]));
+};
+
+bgm.volume=.22;
+const go=window.show;
+window.show=(id,push)=>{
+  go(id,push);
+  if(!started||cur==="form")return;
+  bgm.muted=cur==="music"&&!!D.yt;
+  bgm.play().catch(()=>{});
+};
+})();
