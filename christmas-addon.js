@@ -220,3 +220,69 @@ window.save=async id=>{
   }catch(e){console.error(e)}
 };
 })();
+
+/* load AFTER christmas-addon.js */
+(()=>{
+/* 1. first gif */
+const gif=document.querySelector("#knock .art img");
+if(gif)gif.src="https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3a2IwY2F3eWVreWx2MG1lamlqOWhrdjZsZnlyb3E0ZTluYmZhcHd1aSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/dXtpREchVgDiEWp1TA/giphy.gif";
+
+/* 2. no "yay" page (and so no confetti there) */
+const at=FLOW.indexOf("yay");
+if(at>-1)FLOW.splice(at,1);
+document.getElementById("door")?.remove();
+
+/* 3. gift box instead of the door */
+document.head.append(Object.assign(document.createElement("style"),{textContent:`
+#present{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;text-align:center;padding:20px;background:radial-gradient(#a30d25,#3a030d)}
+#giftbox,#giftbox:active{all:unset;cursor:pointer;position:relative;width:220px;height:220px;animation:wig 2.2s infinite}
+#giftbox:focus-visible{outline:3px solid #f4c55a;outline-offset:14px}
+#giftbox i{position:absolute;display:block;border-radius:8px;transition:transform .9s cubic-bezier(.3,1.4,.5,1),opacity .9s}
+#giftbox .bx{inset:70px 14px 0;z-index:2;background:linear-gradient(90deg,transparent 43%,#e8c170 43% 57%,transparent 57%),linear-gradient(120deg,#fbf6ec,#d9c7a6);box-shadow:0 26px 34px -16px #0009}
+#giftbox .ld{left:0;right:0;top:46px;height:38px;z-index:3;background:linear-gradient(90deg,transparent 43%,#f1d28c 43% 57%,transparent 57%),linear-gradient(#fffdf7,#e8d8b8);box-shadow:0 6px 10px -6px #0007}
+#giftbox .ld:before,#giftbox .ld:after{content:"";position:absolute;bottom:100%;right:50%;width:48px;height:30px;border:10px solid #e8c170;border-radius:50% 50% 8px 50%}
+#giftbox .ld:after{right:auto;left:50%;border-radius:50% 50% 50% 8px}
+#giftbox .ray{left:45px;top:10px;width:130px;height:130px;border-radius:50%;z-index:1;opacity:0;transform:scale(.3);background:radial-gradient(#fff3c4,#ffd27a 35%,transparent 70%)}
+#giftbox.open{animation:none}
+#giftbox.open .ld{transform:translate(44px,-95px) rotate(24deg)}
+#giftbox.open .ray{opacity:1;transform:scale(3.4)}
+@keyframes wig{0%,60%,100%{transform:none}65%,75%,85%{transform:rotate(-9deg) scale(1.05)}70%,80%,90%{transform:rotate(9deg) scale(1.05)}}`}));
+
+const box=document.createElement("div");
+box.id="present";box.className="hidden";
+box.innerHTML='<h2>Tap your present</h2><button id="giftbox" aria-label="Open your present"><i class="ray"></i><i class="bx"></i><i class="ld"></i></button>';
+document.body.append(box);
+const btn=box.querySelector("button");
+
+document.getElementById("yes").onclick=()=>{
+  started=true;bgm.play().catch(()=>{});
+  btn.classList.remove("open");box.classList.remove("hidden");btn.focus();
+};
+btn.onclick=()=>{
+  if(btn.classList.contains("open"))return;
+  btn.classList.add("open");
+  setTimeout(()=>{box.classList.add("hidden");show("merry")},1200);
+};
+addEventListener("popstate",()=>box.classList.add("hidden"));
+
+/* 4. folder photos: try other extensions, and say which file is missing */
+const before=window.render;
+window.render=d=>{
+  before(d);
+  document.getElementById("hello").textContent=`${d.receiver}, there's a present for you`;
+  document.getElementById("yes").textContent="Show me";
+  document.querySelectorAll("#pols img").forEach(img=>{
+    const name=img.getAttribute("src");
+    if(!/^(hmm|photo1|p2)\./.test(name))return;
+    const base=name.split(".")[0];
+    const tries=["jpg","jpeg","png","JPG","JPEG"].map(x=>`${base}.${x}`).filter(f=>f!==name);
+    img.onerror=()=>{
+      if(tries.length){img.src=tries.shift();return}
+      console.warn("Photo not found next to index.html:",name);
+      if(!making)return img.parentElement.remove();
+      img.onerror=null;img.removeAttribute("src");img.alt="";
+      img.nextElementSibling.textContent=`missing: ${name}`;
+    };
+  });
+};
+})();
