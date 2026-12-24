@@ -118,12 +118,12 @@ input,textarea{width:100%;padding:11px;border:2px solid #d8cfb8;border-radius:12
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const RZP_KEY="rzp_live_SmizRaPApu81ZS";
-const SB_URL="https://caheredfekvzinpykelv.supabase.co";
-const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNhaGVyZWRmZWt2emlucHlrZWx2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1NjQ1ODMsImV4cCI6MjEwNjE0MDU4M30.pslYFUfZMb-MHKuvmxW7b0DRQeT0YCpJ5_Gjhb3VIzU";
-const PRICE=99, CODES={ayou:0,ayou1:1,love:79};
+const SB_URL="https://sdllonxgnaxlyvtowfku.supabase.co";
+const SB_KEY="sb_publishable_s_RUX7mtid103lzBhqnypw_CFkOteMc";
+const PRICE=99, CODES={mehh:0,mehh1:1,love:79};
 const $=i=>document.getElementById(i), $$=s=>[...document.querySelectorAll(s)];
 const uid=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^Math.random()*16>>c/4).toString(16));
-const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY};
+const H={apikey:SB_KEY};
 const viewId=new URLSearchParams(location.search).get("id"), making=!viewId;
 const FLOW=["knock","yay","merry","gifts","memories","letter","music","end"];
 const files=[null,null,null], jobs=[];
@@ -209,7 +209,7 @@ if(making){
   };
   history.replaceState({id:"form"},"",location.pathname);show("form",false);
 }else{
-  fetch(`${SB_URL}/rest/v1/surprises?id=eq.${encodeURIComponent(viewId)}&select=*`,{headers:H}).then(r=>r.json()).then(r=>{
+  fetch(`${SB_URL}/rest/v1/rpc/get_surprise`,{method:"POST",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({p_id:viewId})}).then(r=>r.json()).then(r=>{
     render(r[0]);history.replaceState({id:"knock"},"",location.search+"#knock");show("knock",false);
   }).catch(()=>{document.body.innerHTML='<h1 style="padding:40px;text-align:center">This link didn\'t load. Check your internet or ask the sender to share it again.</h1>'});
 }
