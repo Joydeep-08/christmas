@@ -15,7 +15,7 @@ document.querySelectorAll(".gift").forEach(g=>{
   g.querySelector("span").replaceChildren(i);
 });
 const original=window.render;
-const EXTRA=[["hmm.jpeg","for you"],["photo1.jpg","merry christmas"],["p2.jpeg","sending a hug"]];
+const EXTRA=[["hmm.jpeg","for you"],["photo1.jpg","merry christmas"],["photo.jpg","sending a hug"]];
 window.render=d=>{
   original(d);D.yt=D.yt||DEFAULT_SONG;
   EXTRA.forEach(([src,text])=>{
